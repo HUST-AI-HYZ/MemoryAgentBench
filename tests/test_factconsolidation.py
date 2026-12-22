@@ -1,11 +1,43 @@
-"""Integration checks for the published Conflict_Resolution split at 7ea06698."""
+"""Fact consolidation checks using examples from Conflict_Resolution at 7ea06698."""
 
 import os
 import unittest
 from collections import Counter
 from pathlib import Path
 
-from utils.audit_factconsolidation import audit
+from utils.audit_factconsolidation import audit, consolidate, resolve
+
+
+class TestConsolidation(unittest.TestCase):
+    def test_requires_heading(self):
+        for context in ("", "137. rugby was created in the country of England."):
+            with self.subTest(context=context), self.assertRaisesRegex(ValueError, "heading"):
+                consolidate(context, {})
+
+    def test_overwrite_and_missing_hop(self):
+        # From mh_32k_no33, with the older fact last to check that IDs decide the winner.
+        context = (
+            "Here is a list of facts:\n"
+            "844. shooting guard is associated with the sport of rugby.\n"
+            "413. rugby was created in the country of Indonesia.\n"
+            "137. rugby was created in the country of England."
+        )
+        facts = {
+            "shooting guard is associated with the sport of rugby.": {
+                ("shooting guard", "P641", "rugby")
+            },
+            "rugby was created in the country of Indonesia.": {("rugby", "P495", "Indonesia")},
+            "rugby was created in the country of England.": {("rugby", "P495", "England")},
+        }
+        latest = consolidate(context, facts)
+        self.assertEqual(
+            resolve(latest, "shooting guard", ["P641", "P495"]),
+            ("Indonesia", [844, 413], None),
+        )
+        self.assertEqual(
+            resolve(latest, "shooting guard", ["P641", "P495", "P36"]),
+            (None, [844, 413], {"subject": "Indonesia", "relation": "P36"}),
+        )
 
 
 @unittest.skipUnless(

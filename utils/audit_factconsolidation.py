@@ -52,9 +52,13 @@ def unique(index, key):
 
 
 def consolidate(context, facts):
+    lines = iter(context.splitlines())
+    if next(lines, None) != "Here is a list of facts:":
+        raise ValueError("Expected the heading 'Here is a list of facts:'")
+
     latest = {}
     seen = set()
-    for line in context.splitlines()[1:]:  # Skip the knowledge pool heading.
+    for line in lines:
         number, _, sentence = line.partition(". ")
         serial = int(number)
         if serial in seen:
