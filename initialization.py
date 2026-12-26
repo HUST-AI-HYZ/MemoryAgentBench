@@ -86,11 +86,8 @@ def load_existing_results(output_file_path, dataset_config, all_query_answer_pai
     for saved_data_entry in saved_output['data']:
         query = saved_data_entry['query']
         
-        # Handle both list and string answer formats
-        answer = (saved_data_entry['answer'][0] 
-                 if isinstance(saved_data_entry['answer'], list) 
-                 else saved_data_entry['answer'])
-        
+        answer = saved_data_entry['answer']
+
         # Reconstruct output format expected by metrics_summarization
         reconstructed_output = {
             "output": saved_data_entry['output'],
