@@ -71,7 +71,7 @@ def _load_and_filter_dataset(dataset_name, split_name, source_filter, max_sample
         
         # Apply max_test_samples limit if specified
         if max_samples is not None and len(filtered_data) > max_samples:
-            filtered_data = filtered_data.select(range(max_samples))
+            filtered_data = filtered_data.shuffle(seed=seed).select(range(max_samples))
             print(f"Subsampled to {max_samples} samples")
         
         return filtered_data
